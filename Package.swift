@@ -14,11 +14,20 @@ defaultTraits = ["simd"]
 defaultTraits = []
 #endif
 
+/// Windows exports a module's Swift symbols from a DLL only when its own package builds it as a dynamic library. The
+/// Fireblade engine shares this module between its DLL, the editor and game plugins, so it is dynamic there.
+#if os(Windows)
+let libraryType: Product.Library.LibraryType? = .dynamic
+#else
+let libraryType: Product.Library.LibraryType? = nil
+#endif
+
 let package = Package(
     name: "FirebladeMath",
     products: [
         .library(
             name: "FirebladeMath",
+            type: libraryType,
             targets: ["FirebladeMath"])
     ],
     traits: [
