@@ -27,9 +27,10 @@ jobs:
           apt-get update -q && apt-get install -yq jq curl
           Scripts/install-swift-sdk.sh static
 
-      # The static Linux SDK does not ship Swift Testing, so only the library is built.
+      # The static Linux SDK does not ship Swift Testing, so only the library is built. The product is named because a plain
+      # build of the package also links FirebladeMathDynamic, which static-only targets cannot.
       - name: Build
-        run: swift build --swift-sdk x86_64-swift-linux-musl -Xswiftc -warnings-as-errors
+        run: swift build --product FirebladeMath --swift-sdk x86_64-swift-linux-musl -Xswiftc -warnings-as-errors
 
   wasm:
     name: WebAssembly (WASI)
@@ -48,7 +49,9 @@ jobs:
       - name: Run Tests
         run: |
           SDK=$(swift sdk list | grep -E '_wasm$' | head -n 1)
-          swift test --swift-sdk "$SDK" -Xswiftc -warnings-as-errors
+          # The test product is built by name: a plain build also links FirebladeMathDynamic, which WebAssembly cannot.
+          swift build --product FirebladeMathPackageTests --swift-sdk "$SDK" -Xswiftc -warnings-as-errors
+          swift test --skip-build --swift-sdk "$SDK"
 
   android:
     name: Android

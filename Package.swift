@@ -19,6 +19,13 @@ let package = Package(
     products: [
         .library(
             name: "FirebladeMath",
+            targets: ["FirebladeMath"]),
+        // One shared copy of FirebladeMath for programs made of several dynamically loaded libraries, for example plugin
+        // architectures. On Windows a DLL exports a Swift module's symbols only through a dynamic product of the module's
+        // own package. Static-only targets (Musl, WebAssembly) cannot link it, so build named products there.
+        .library(
+            name: "FirebladeMathDynamic",
+            type: .dynamic,
             targets: ["FirebladeMath"])
     ],
     traits: [

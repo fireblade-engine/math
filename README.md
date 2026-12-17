@@ -62,6 +62,10 @@ To use the portable implementation on Apple platforms as well, depend on the pac
 .package(url: "https://github.com/fireblade-engine/math.git", from: "1.4.0", traits: [])
 ```
 
+### 🔗 Dynamic Library
+
+`FirebladeMathDynamic` provides FirebladeMath as a dynamic library. Use it when a program is made of several dynamically loaded libraries (for example plugins) that must share a single copy of FirebladeMath; on Windows a DLL exports a Swift module's symbols only through a dynamic product of the module's own package. Everyone else keeps using `FirebladeMath`.
+
 ## 📖 Documentation
 
 Comprehensive documentation for FirebladeMath is available online:

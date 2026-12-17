@@ -46,10 +46,28 @@ jobs:
             echo "destination=platform=iOS Simulator,OS=latest" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Select Test Scheme
+        id: select_scheme
+        run: |
+          # With more than one library product, the per-product schemes have no test action and the tests live in the
+          # aggregate FirebladeMath-Package scheme.
+          SCHEMES=$(xcodebuild -list -json | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\n".join((d.get("workspace") or d.get("project"))["schemes"]))')
+          echo "Available schemes:"
+          echo "$SCHEMES"
+          if echo "$SCHEMES" | grep -qx "FirebladeMath-Package"; then
+            SCHEME="FirebladeMath-Package"
+          elif echo "$SCHEMES" | grep -qx "FirebladeMath"; then
+            SCHEME="FirebladeMath"
+          else
+            echo "::error::Neither FirebladeMath-Package nor FirebladeMath scheme found"
+            exit 1
+          fi
+          echo "scheme=$SCHEME" >> "$GITHUB_OUTPUT"
+
       - name: Run Tests (iOS)
         run: |
           xcodebuild test \
-            -scheme FirebladeMath \
+            -scheme "${{ steps.select_scheme.outputs.scheme }}" \
             -destination "${{ steps.select_sim.outputs.destination }}" \
             -configuration Release \
             -skipPackagePluginValidation \
