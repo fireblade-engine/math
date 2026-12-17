@@ -49,7 +49,9 @@ jobs:
       - name: Run Tests
         run: |
           SDK=$(swift sdk list | grep -E '_wasm$' | head -n 1)
-          swift test --swift-sdk "$SDK" -Xswiftc -warnings-as-errors
+          # The test product is built by name: a plain build also links FirebladeMathDynamic, which WebAssembly cannot.
+          swift build --product FirebladeMathPackageTests --swift-sdk "$SDK" -Xswiftc -warnings-as-errors
+          swift test --skip-build --swift-sdk "$SDK"
 
   android:
     name: Android
