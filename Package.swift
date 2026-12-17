@@ -14,21 +14,20 @@ defaultTraits = ["simd"]
 defaultTraits = []
 #endif
 
-// The same module as a dynamic library. Only the Windows development build uses it, so that the engine, the editor and
-// game plugins share one copy: a DLL exports a module's symbols only through a dynamic product of the module's own
-// package. Other platforms (Musl, WebAssembly) cannot link it.
-var dynamicProducts: [Product] = []
-#if os(Windows)
-dynamicProducts = [.library(name: "FirebladeMathDynamic", type: .dynamic, targets: ["FirebladeMath"])]
-#endif
-
 let package = Package(
     name: "FirebladeMath",
     products: [
         .library(
             name: "FirebladeMath",
+            targets: ["FirebladeMath"]),
+        // One shared copy of FirebladeMath for programs made of several dynamically loaded libraries, for example plugin
+        // architectures. On Windows a DLL exports a Swift module's symbols only through a dynamic product of the module's
+        // own package. Static-only targets (Musl, WebAssembly) cannot link it, so build named products there.
+        .library(
+            name: "FirebladeMathDynamic",
+            type: .dynamic,
             targets: ["FirebladeMath"])
-    ] + dynamicProducts,
+    ],
     traits: [
         .trait(name: "simd"),
         .trait(name: "default", enabledTraits: Set(defaultTraits))
