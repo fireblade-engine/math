@@ -1,4 +1,4 @@
-// swift-tools-version: 6.1
+// swift-tools-version: 6.4
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -19,6 +19,13 @@ let package = Package(
     products: [
         .library(
             name: "FirebladeMath",
+            targets: ["FirebladeMath"]),
+        // The same module as a dynamic library. Only the Windows development build uses it, so that the engine, the
+        // editor and game plugins share one copy: a DLL exports a module's symbols only through a dynamic product of
+        // the module's own package.
+        .library(
+            name: "FirebladeMathDynamic",
+            type: .dynamic,
             targets: ["FirebladeMath"])
     ],
     traits: [
