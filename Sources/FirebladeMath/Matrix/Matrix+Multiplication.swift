@@ -15,31 +15,15 @@ public func multiply(_ lhs: Mat4x4d, _ rhs: Mat4x4d) -> Mat4x4d {
     #if FRB_MATH_USE_SIMD
     return Mat4x4d(storage: simd_mul(lhs.storage, rhs.storage))
     #else
-    let c00: Double = lhs[0] * rhs[0] + lhs[4] * rhs[1] + lhs[8] * rhs[2] + lhs[12] * rhs[3]
-    let c01: Double = lhs[1] * rhs[0] + lhs[5] * rhs[1] + lhs[9] * rhs[2] + lhs[13] * rhs[3]
-    let c02: Double = lhs[2] * rhs[0] + lhs[6] * rhs[1] + lhs[10] * rhs[2] + lhs[14] * rhs[3]
-    let c03: Double = lhs[3] * rhs[0] + lhs[7] * rhs[1] + lhs[11] * rhs[2] + lhs[15] * rhs[3]
-
-    let c10: Double = lhs[0] * rhs[4] + lhs[4] * rhs[5] + lhs[8] * rhs[6] + lhs[12] * rhs[7]
-    let c11: Double = lhs[1] * rhs[4] + lhs[5] * rhs[5] + lhs[9] * rhs[6] + lhs[13] * rhs[7]
-    let c12: Double = lhs[2] * rhs[4] + lhs[6] * rhs[5] + lhs[10] * rhs[6] + lhs[14] * rhs[7]
-    let c13: Double = lhs[3] * rhs[4] + lhs[7] * rhs[5] + lhs[11] * rhs[6] + lhs[15] * rhs[7]
-
-    let c20: Double = lhs[0] * rhs[8] + lhs[4] * rhs[9] + lhs[8] * rhs[10] + lhs[12] * rhs[11]
-    let c21: Double = lhs[1] * rhs[8] + lhs[5] * rhs[9] + lhs[9] * rhs[10] + lhs[13] * rhs[11]
-    let c22: Double = lhs[2] * rhs[8] + lhs[6] * rhs[9] + lhs[10] * rhs[10] + lhs[14] * rhs[11]
-    let c23: Double = lhs[3] * rhs[8] + lhs[7] * rhs[9] + lhs[11] * rhs[10] + lhs[15] * rhs[11]
-
-    let c30: Double = lhs[0] * rhs[12] + lhs[4] * rhs[13] + lhs[8] * rhs[14] + lhs[12] * rhs[15]
-    let c31: Double = lhs[1] * rhs[12] + lhs[5] * rhs[13] + lhs[9] * rhs[14] + lhs[13] * rhs[15]
-    let c32: Double = lhs[2] * rhs[12] + lhs[6] * rhs[13] + lhs[10] * rhs[14] + lhs[14] * rhs[15]
-    let c33: Double = lhs[3] * rhs[12] + lhs[7] * rhs[13] + lhs[11] * rhs[14] + lhs[15] * rhs[15]
-
+    // Each result column is the left matrix's columns weighted by one right column: 16 vector multiply-adds on the
+    // stored columns instead of 64 scalar products through the element subscript, which unoptimized builds pay for.
+    let left = lhs.storage
+    let right = rhs.storage
     return Mat4x4d(
-        Vec4d(c00, c01, c02, c03),
-        Vec4d(c10, c11, c12, c13),
-        Vec4d(c20, c21, c22, c23),
-        Vec4d(c30, c31, c32, c33)
+        left.column0 * right.column0.x + left.column1 * right.column0.y + left.column2 * right.column0.z + left.column3 * right.column0.w,
+        left.column0 * right.column1.x + left.column1 * right.column1.y + left.column2 * right.column1.z + left.column3 * right.column1.w,
+        left.column0 * right.column2.x + left.column1 * right.column2.y + left.column2 * right.column2.z + left.column3 * right.column2.w,
+        left.column0 * right.column3.x + left.column1 * right.column3.y + left.column2 * right.column3.z + left.column3 * right.column3.w
     )
     #endif
 }
@@ -110,31 +94,15 @@ public func multiply(_ lhs: Mat4x4f, _ rhs: Mat4x4f) -> Mat4x4f {
     #if FRB_MATH_USE_SIMD
     return Mat4x4f(storage: simd_mul(lhs.storage, rhs.storage))
     #else
-    let c00: Float = lhs[0] * rhs[0] + lhs[4] * rhs[1] + lhs[8] * rhs[2] + lhs[12] * rhs[3]
-    let c01: Float = lhs[1] * rhs[0] + lhs[5] * rhs[1] + lhs[9] * rhs[2] + lhs[13] * rhs[3]
-    let c02: Float = lhs[2] * rhs[0] + lhs[6] * rhs[1] + lhs[10] * rhs[2] + lhs[14] * rhs[3]
-    let c03: Float = lhs[3] * rhs[0] + lhs[7] * rhs[1] + lhs[11] * rhs[2] + lhs[15] * rhs[3]
-
-    let c10: Float = lhs[0] * rhs[4] + lhs[4] * rhs[5] + lhs[8] * rhs[6] + lhs[12] * rhs[7]
-    let c11: Float = lhs[1] * rhs[4] + lhs[5] * rhs[5] + lhs[9] * rhs[6] + lhs[13] * rhs[7]
-    let c12: Float = lhs[2] * rhs[4] + lhs[6] * rhs[5] + lhs[10] * rhs[6] + lhs[14] * rhs[7]
-    let c13: Float = lhs[3] * rhs[4] + lhs[7] * rhs[5] + lhs[11] * rhs[6] + lhs[15] * rhs[7]
-
-    let c20: Float = lhs[0] * rhs[8] + lhs[4] * rhs[9] + lhs[8] * rhs[10] + lhs[12] * rhs[11]
-    let c21: Float = lhs[1] * rhs[8] + lhs[5] * rhs[9] + lhs[9] * rhs[10] + lhs[13] * rhs[11]
-    let c22: Float = lhs[2] * rhs[8] + lhs[6] * rhs[9] + lhs[10] * rhs[10] + lhs[14] * rhs[11]
-    let c23: Float = lhs[3] * rhs[8] + lhs[7] * rhs[9] + lhs[11] * rhs[10] + lhs[15] * rhs[11]
-
-    let c30: Float = lhs[0] * rhs[12] + lhs[4] * rhs[13] + lhs[8] * rhs[14] + lhs[12] * rhs[15]
-    let c31: Float = lhs[1] * rhs[12] + lhs[5] * rhs[13] + lhs[9] * rhs[14] + lhs[13] * rhs[15]
-    let c32: Float = lhs[2] * rhs[12] + lhs[6] * rhs[13] + lhs[10] * rhs[14] + lhs[14] * rhs[15]
-    let c33: Float = lhs[3] * rhs[12] + lhs[7] * rhs[13] + lhs[11] * rhs[14] + lhs[15] * rhs[15]
-
+    // Each result column is the left matrix's columns weighted by one right column: 16 vector multiply-adds on the
+    // stored columns instead of 64 scalar products through the element subscript, which unoptimized builds pay for.
+    let left = lhs.storage
+    let right = rhs.storage
     return Mat4x4f(
-        Vec4f(c00, c01, c02, c03),
-        Vec4f(c10, c11, c12, c13),
-        Vec4f(c20, c21, c22, c23),
-        Vec4f(c30, c31, c32, c33)
+        left.column0 * right.column0.x + left.column1 * right.column0.y + left.column2 * right.column0.z + left.column3 * right.column0.w,
+        left.column0 * right.column1.x + left.column1 * right.column1.y + left.column2 * right.column1.z + left.column3 * right.column1.w,
+        left.column0 * right.column2.x + left.column1 * right.column2.y + left.column2 * right.column2.z + left.column3 * right.column2.w,
+        left.column0 * right.column3.x + left.column1 * right.column3.y + left.column2 * right.column3.z + left.column3 * right.column3.w
     )
     #endif
 }
