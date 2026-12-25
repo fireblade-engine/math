@@ -97,12 +97,13 @@ public func normalize(_ x: Quat4f) -> Quat4f {
     return Quat4f(storage: simd.simd_normalize(x.storage))
     #else
     // Like Apple's simd, a quaternion whose squared length is zero normalizes to the identity.
-    let lengthSquared: Float = x.x * x.x + x.y * x.y + x.z * x.z + x.w * x.w
+    let v = x.storage.storage
+    let lengthSquared: Float = v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w
     guard lengthSquared != 0 else {
         return Quat4f()
     }
     let scale: Float = 1.0 / lengthSquared.squareRoot()
-    return Quat4f(x.x * scale, x.y * scale, x.z * scale, x.w * scale)
+    return Quat4f(v.x * scale, v.y * scale, v.z * scale, v.w * scale)
     #endif
 }
 
@@ -117,11 +118,12 @@ public func normalize(_ x: Quat4d) -> Quat4d {
     return Quat4d(storage: simd.simd_normalize(x.storage))
     #else
     // Like Apple's simd, a quaternion whose squared length is zero normalizes to the identity.
-    let lengthSquared: Double = x.x * x.x + x.y * x.y + x.z * x.z + x.w * x.w
+    let v = x.storage.storage
+    let lengthSquared: Double = v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w
     guard lengthSquared != 0 else {
         return Quat4d()
     }
     let scale: Double = 1.0 / lengthSquared.squareRoot()
-    return Quat4d(x.x * scale, x.y * scale, x.z * scale, x.w * scale)
+    return Quat4d(v.x * scale, v.y * scale, v.z * scale, v.w * scale)
     #endif
 }
