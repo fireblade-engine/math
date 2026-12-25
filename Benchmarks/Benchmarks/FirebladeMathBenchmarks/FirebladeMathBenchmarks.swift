@@ -11,7 +11,9 @@ let benchmarks: @Sendable () -> Void = {
 
     let axis = normalize(Vec3f(1, 2, 3))
     let rotation = Quat4f(angle: 0.7, axis: axis)
+    let rotationDouble = Quat4d(angle: 0.7, axis: normalize(Vec3d(1, 2, 3)))
     let transform = Mat4x4f(rotation: 0.3, axis: Vec3f(0, 1, 0)) * Mat4x4f(translation: Vec3f(1, 2, 3))
+    let transformDouble = Mat4x4d(rotation: 0.3, axis: Vec3d(0, 1, 0)) * Mat4x4d(translation: Vec3d(1, 2, 3))
 
     // MARK: - Own implementation on every platform
 
@@ -105,6 +107,12 @@ let benchmarks: @Sendable () -> Void = {
         blackHole(matrix)
     }
 
+    Benchmark("Mat4x4f.multiplyVector") { benchmark in
+        for index in benchmark.scaledIterations {
+            blackHole(identity(transform) * Vec4f(Float(index), 2, 3, 1))
+        }
+    }
+
     Benchmark("Mat4x4f.inverse") { benchmark in
         for _ in benchmark.scaledIterations {
             blackHole(inverse(identity(transform)))
@@ -114,6 +122,46 @@ let benchmarks: @Sendable () -> Void = {
     Benchmark("Mat4x4f.fromQuaternion") { benchmark in
         for _ in benchmark.scaledIterations {
             blackHole(matrix4x4(from: identity(rotation)))
+        }
+    }
+
+    Benchmark("Mat4x4f.initOrientation") { benchmark in
+        let unnormalized = rotation * 2
+        for _ in benchmark.scaledIterations {
+            blackHole(Mat4x4f(orientation: identity(unnormalized)))
+        }
+    }
+
+    Benchmark("Vec3f.normalize") { benchmark in
+        for index in benchmark.scaledIterations {
+            blackHole(normalize(Vec3f(Float(index), 2, 3)))
+        }
+    }
+
+    Benchmark("Mat4x4d.multiply") { benchmark in
+        var matrix = Mat4x4d(diagonal: Vec4d(repeating: 0.5))
+        let factor = Mat4x4d(diagonal: Vec4d(repeating: 1.0000001))
+        for _ in benchmark.scaledIterations {
+            matrix = identity(matrix * factor)
+        }
+        blackHole(matrix)
+    }
+
+    Benchmark("Mat4x4d.multiplyVector") { benchmark in
+        for index in benchmark.scaledIterations {
+            blackHole(identity(transformDouble) * Vec4d(Double(index), 2, 3, 1))
+        }
+    }
+
+    Benchmark("Mat4x4d.inverse") { benchmark in
+        for _ in benchmark.scaledIterations {
+            blackHole(inverse(identity(transformDouble)))
+        }
+    }
+
+    Benchmark("Mat4x4d.fromQuaternion") { benchmark in
+        for _ in benchmark.scaledIterations {
+            blackHole(matrix4x4(from: identity(rotationDouble)))
         }
     }
 

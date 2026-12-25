@@ -6,6 +6,8 @@
 //   swift package benchmark
 // Benchmark the portable (non-simd) code path on Apple platforms:
 //   FRB_MATH_BENCHMARK_NO_SIMD=1 swift package benchmark
+// Benchmark a debug build:
+//   swift package benchmark --benchmark-build-configuration debug
 
 import class Foundation.ProcessInfo
 import PackageDescription
@@ -16,8 +18,8 @@ let package = Package(
     name: "FirebladeMathBenchmarks",
     platforms: [.macOS(.v13)],
     dependencies: [
-        // The package identity of a path dependency is its directory name, i.e. the repository name.
-        .package(path: "..", traits: disableSIMD ? [] : [.defaults]),
+        // Named, so that the benchmarks also build in a worktree whose directory is not called "math".
+        .package(name: "math", path: "..", traits: disableSIMD ? [] : [.defaults]),
         .package(url: "https://github.com/ordo-one/benchmark", .upToNextMajor(from: "1.38.0"))
     ],
     targets: [

@@ -11,7 +11,7 @@ DOCS_VERSION_PATH ?= main
 HOSTING_BASE_PATH ?= $(REPO_NAME)/$(DOCS_VERSION_PATH)
 
 # Targets
-.PHONY: setup lint lint-fix check-inlinable check-simd-coverage check-reference-coverage reference-values test-portable test test-coverage clean pre-commit docs docs-preview docs-generate docs-coverage profile-stats benchmark-commits benchmark benchmark-thresholds-check benchmark-thresholds-update
+.PHONY: setup lint lint-fix check-inlinable check-simd-coverage check-reference-coverage reference-values test-portable test test-coverage clean pre-commit docs docs-preview docs-generate docs-coverage profile-stats benchmark-commits benchmark benchmark-debug-portable benchmark-thresholds-check benchmark-thresholds-update
 
 setup:
 	@echo "Detected Package Swift Version: $(PACKAGE_SWIFT_VERSION)"
@@ -105,6 +105,10 @@ benchmark-commits:
 
 benchmark:
 	cd Benchmarks && swift package benchmark
+
+# Debug build without Apple's simd: what users on Linux, Windows and Android run while they develop.
+benchmark-debug-portable:
+	cd Benchmarks && FRB_MATH_BENCHMARK_NO_SIMD=1 swift package benchmark --benchmark-build-configuration debug
 
 benchmark-thresholds-check:
 	cd Benchmarks && swift package benchmark thresholds check --metric mallocCountTotal
