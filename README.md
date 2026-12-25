@@ -132,6 +132,7 @@ Further checks, all run in CI:
 | `make check-reference-coverage` | Verifies that every public function has cross-platform reference values. |
 | `make reference-values` | Regenerates the reference values (macOS, default traits) after an intentional change of results. |
 | `make benchmark` | Runs the benchmarks of FirebladeMath's own implementations in [`Benchmarks/`](Benchmarks). |
+| `make benchmark-debug-portable` | Runs the same benchmarks in a debug build without the `simd` trait. |
 | `make benchmark-thresholds-check` | Checks the benchmarks' allocation thresholds (`make benchmark-thresholds-update` records new ones). |
 
 This project is currently maintained by [@ctreffs](https://github.com/ctreffs).   
