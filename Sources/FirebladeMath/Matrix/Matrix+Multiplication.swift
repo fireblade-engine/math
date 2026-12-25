@@ -15,15 +15,15 @@ public func multiply(_ lhs: Mat4x4d, _ rhs: Mat4x4d) -> Mat4x4d {
     #if FRB_MATH_USE_SIMD
     return Mat4x4d(storage: simd_mul(lhs.storage, rhs.storage))
     #else
-    // Each result column is the left matrix's columns weighted by one right column: 16 vector multiply-adds on the
-    // stored columns instead of 64 scalar products through the element subscript, which unoptimized builds pay for.
+    // Each result column is the left matrix's columns weighted by one right column. Column by column, optimized builds
+    // compute whole vectors; reading elements through the subscript would cost unoptimized builds a call per element.
     let left = lhs.storage
     let right = rhs.storage
     return Mat4x4d(
-        left.column0 * right.column0.x + left.column1 * right.column0.y + left.column2 * right.column0.z + left.column3 * right.column0.w,
-        left.column0 * right.column1.x + left.column1 * right.column1.y + left.column2 * right.column1.z + left.column3 * right.column1.w,
-        left.column0 * right.column2.x + left.column1 * right.column2.y + left.column2 * right.column2.z + left.column3 * right.column2.w,
-        left.column0 * right.column3.x + left.column1 * right.column3.y + left.column2 * right.column3.z + left.column3 * right.column3.w
+        combineColumns(of: left, weights: right.column0),
+        combineColumns(of: left, weights: right.column1),
+        combineColumns(of: left, weights: right.column2),
+        combineColumns(of: left, weights: right.column3)
     )
     #endif
 }
@@ -38,10 +38,12 @@ public func multiply(_ lhs: Double, _ rhs: Mat4x4d) -> Mat4x4d {
     #if FRB_MATH_USE_SIMD
     return Mat4x4d(storage: simd_mul(lhs, rhs.storage))
     #else
-    return Mat4x4d(lhs * rhs.storage.column0,
-                   lhs * rhs.storage.column1,
-                   lhs * rhs.storage.column2,
-                   lhs * rhs.storage.column3)
+    return Mat4x4d(
+        scale(rhs.storage.column0, by: lhs),
+        scale(rhs.storage.column1, by: lhs),
+        scale(rhs.storage.column2, by: lhs),
+        scale(rhs.storage.column3, by: lhs)
+    )
     #endif
 }
 
@@ -74,11 +76,14 @@ public func multiply(_ lhs: Mat4x4d, _ rhs: Vec4d) -> Vec4d {
     #if FRB_MATH_USE_SIMD
     return simd_mul(lhs.storage, rhs)
     #else
-    let Q = lhs[0, 0] * rhs[0] + lhs[1, 0] * rhs[1] + lhs[2, 0] * rhs[2] + lhs[3, 0] * rhs[3]
-    let R = lhs[0, 1] * rhs[0] + lhs[1, 1] * rhs[1] + lhs[2, 1] * rhs[2] + lhs[3, 1] * rhs[3]
-    let S = lhs[0, 2] * rhs[0] + lhs[1, 2] * rhs[1] + lhs[2, 2] * rhs[2] + lhs[3, 2] * rhs[3]
-    let T = lhs[0, 3] * rhs[0] + lhs[1, 3] * rhs[1] + lhs[2, 3] * rhs[2] + lhs[3, 3] * rhs[3]
-    return SIMD4<Double>(Q, R, S, T)
+    let (col0, col1, col2, col3) = lhs.storage.columns
+    let x = rhs.x, y = rhs.y, z = rhs.z, w = rhs.w
+    return Vec4d(
+        col0.x * x + col1.x * y + col2.x * z + col3.x * w,
+        col0.y * x + col1.y * y + col2.y * z + col3.y * w,
+        col0.z * x + col1.z * y + col2.z * z + col3.z * w,
+        col0.w * x + col1.w * y + col2.w * z + col3.w * w
+    )
     #endif
 }
 
@@ -94,15 +99,15 @@ public func multiply(_ lhs: Mat4x4f, _ rhs: Mat4x4f) -> Mat4x4f {
     #if FRB_MATH_USE_SIMD
     return Mat4x4f(storage: simd_mul(lhs.storage, rhs.storage))
     #else
-    // Each result column is the left matrix's columns weighted by one right column: 16 vector multiply-adds on the
-    // stored columns instead of 64 scalar products through the element subscript, which unoptimized builds pay for.
+    // Each result column is the left matrix's columns weighted by one right column. Column by column, optimized builds
+    // compute whole vectors; reading elements through the subscript would cost unoptimized builds a call per element.
     let left = lhs.storage
     let right = rhs.storage
     return Mat4x4f(
-        left.column0 * right.column0.x + left.column1 * right.column0.y + left.column2 * right.column0.z + left.column3 * right.column0.w,
-        left.column0 * right.column1.x + left.column1 * right.column1.y + left.column2 * right.column1.z + left.column3 * right.column1.w,
-        left.column0 * right.column2.x + left.column1 * right.column2.y + left.column2 * right.column2.z + left.column3 * right.column2.w,
-        left.column0 * right.column3.x + left.column1 * right.column3.y + left.column2 * right.column3.z + left.column3 * right.column3.w
+        combineColumns(of: left, weights: right.column0),
+        combineColumns(of: left, weights: right.column1),
+        combineColumns(of: left, weights: right.column2),
+        combineColumns(of: left, weights: right.column3)
     )
     #endif
 }
@@ -117,10 +122,12 @@ public func multiply(_ lhs: Float, _ rhs: Mat4x4f) -> Mat4x4f {
     #if FRB_MATH_USE_SIMD
     return Mat4x4f(storage: simd_mul(lhs, rhs.storage))
     #else
-    return Mat4x4f(lhs * rhs.storage.column0,
-                   lhs * rhs.storage.column1,
-                   lhs * rhs.storage.column2,
-                   lhs * rhs.storage.column3)
+    return Mat4x4f(
+        scale(rhs.storage.column0, by: lhs),
+        scale(rhs.storage.column1, by: lhs),
+        scale(rhs.storage.column2, by: lhs),
+        scale(rhs.storage.column3, by: lhs)
+    )
     #endif
 }
 
@@ -153,11 +160,14 @@ public func multiply(_ lhs: Mat4x4f, _ rhs: Vec4f) -> Vec4f {
     #if FRB_MATH_USE_SIMD
     return simd_mul(lhs.storage, rhs)
     #else
-    let Q = lhs[0, 0] * rhs[0] + lhs[1, 0] * rhs[1] + lhs[2, 0] * rhs[2] + lhs[3, 0] * rhs[3]
-    let R = lhs[0, 1] * rhs[0] + lhs[1, 1] * rhs[1] + lhs[2, 1] * rhs[2] + lhs[3, 1] * rhs[3]
-    let S = lhs[0, 2] * rhs[0] + lhs[1, 2] * rhs[1] + lhs[2, 2] * rhs[2] + lhs[3, 2] * rhs[3]
-    let T = lhs[0, 3] * rhs[0] + lhs[1, 3] * rhs[1] + lhs[2, 3] * rhs[2] + lhs[3, 3] * rhs[3]
-    return SIMD4<Float>(Q, R, S, T)
+    let (col0, col1, col2, col3) = lhs.storage.columns
+    let x = rhs.x, y = rhs.y, z = rhs.z, w = rhs.w
+    return Vec4f(
+        col0.x * x + col1.x * y + col2.x * z + col3.x * w,
+        col0.y * x + col1.y * y + col2.y * z + col3.y * w,
+        col0.z * x + col1.z * y + col2.z * z + col3.z * w,
+        col0.w * x + col1.w * y + col2.w * z + col3.w * w
+    )
     #endif
 }
 
