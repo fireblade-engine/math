@@ -115,7 +115,7 @@ extension Mat4x4f {
 
     /// Perspective projection matrix in right-handed coordinates with reversed depth.
     ///
-    /// Maps the near plane to depth 1 and the far plane to depth 0, where ``perspectiveRH(fovy:aspect:zNear:zFar:)``
+    /// Maps the near plane to depth 1 and the far plane to depth 0, where `perspectiveRH(fovy:aspect:zNear:zFar:)`
     /// maps them to 0 and 1. On a floating-point depth buffer this spreads depth precision evenly over distance,
     /// which keeps far surfaces apart. Use it with a depth buffer cleared to 0 and a greater-than depth compare.
     /// - Parameters:
@@ -147,7 +147,7 @@ extension Mat4x4f {
     /// Orthographic projection matrix in right-handed coordinates with reversed depth.
     ///
     /// Maps the near plane to depth 1 and the far plane to depth 0, where
-    /// ``orthographicRH(left:right:top:bottom:zNear:zFar:)`` maps them to 0 and 1, so that an orthographic camera
+    /// `orthographicRH(left:right:top:bottom:zNear:zFar:)` maps them to 0 and 1, so that an orthographic camera
     /// can draw into the same depth buffer as ``perspectiveReversedDepthRH(fovy:aspect:zNear:zFar:)``.
     /// - Parameters:
     ///   - left: The left boundary.
