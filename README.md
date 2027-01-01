@@ -154,5 +154,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [nicklockwood/VectorMath](https://github.com/nicklockwood/VectorMath)
 - [SwiftGFX/SwiftMath](https://github.com/SwiftGFX/SwiftMath)
 - [SwiftGL/Math](https://github.com/SwiftGL/Math)
-- [taketo1024/swiftymath](https://github.com/taketo1024/swiftymath)
+- [taketo1024/swiftymath](https://github.com/taketo1024/swm-core)
 - [timsearle/euclid](https://github.com/timsearle/euclid)
