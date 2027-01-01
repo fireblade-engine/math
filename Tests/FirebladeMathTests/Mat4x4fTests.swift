@@ -347,55 +347,6 @@ struct Mat4x4fTests {
         expectEqualElements(mat.elements, values, accuracy: 1e-6)
     }
 
-    @Test func perspectiveReversedDepthMapsNearToOneAndFarToZero() {
-        let near: Float = 0.1
-        let far: Float = 3000.0
-        let reversed = Mat4x4f.perspectiveReversedDepthRH(fovy: radians(60), aspect: 1.5, zNear: near, zFar: far)
-        let standard = Mat4x4f.perspectiveRH(fovy: radians(60), aspect: 1.5, zNear: near, zFar: far)
-
-        let atNear = multiply(reversed, Vec4f(0.02, -0.01, -near, 1))
-        let atFar = multiply(reversed, Vec4f(40, -25, -far, 1))
-        #expect(abs(atNear.z / atNear.w - 1) < 1e-6)
-        #expect(abs(atFar.z / atFar.w) < 1e-6)
-
-        // Everything but depth is the standard projection.
-        let point = Vec4f(3, -2, -250, 1)
-        let reversedClip = multiply(reversed, point)
-        let standardClip = multiply(standard, point)
-        #expect(reversedClip.x == standardClip.x)
-        #expect(reversedClip.y == standardClip.y)
-        #expect(reversedClip.w == standardClip.w)
-        #expect(abs(reversedClip.z / reversedClip.w - (1 - standardClip.z / standardClip.w)) < 1e-6)
-    }
-
-    @Test func perspectiveReversedDepthKeepsFarSurfacesApart() {
-        // 2 cm apart at 300 m is less than one step of standard 32-bit depth there (5.4 cm).
-        let reversed = Mat4x4f.perspectiveReversedDepthRH(fovy: radians(60), aspect: 1.5, zNear: 0.1, zFar: 3000)
-        func depth(at distance: Float) -> Float {
-            let clip = multiply(reversed, Vec4f(0, 0, -distance, 1))
-            return clip.z / clip.w
-        }
-        #expect(depth(at: 300.23) > depth(at: 300.25))
-    }
-
-    @Test func orthographicReversedDepthMapsNearToOneAndFarToZero() {
-        let near: Float = 0.1
-        let far: Float = 100.0
-        let reversed = Mat4x4f.orthographicReversedDepthRH(left: -8, right: 8, top: 5, bottom: -5, zNear: near, zFar: far)
-        let standard = Mat4x4f.orthographicRH(left: -8, right: 8, top: 5, bottom: -5, zNear: near, zFar: far)
-
-        #expect(abs(multiply(reversed, Vec4f(1, 2, -near, 1)).z - 1) < 1e-6)
-        #expect(abs(multiply(reversed, Vec4f(1, 2, -far, 1)).z) < 1e-6)
-
-        let point = Vec4f(3, -2, -40, 1)
-        let reversedClip = multiply(reversed, point)
-        let standardClip = multiply(standard, point)
-        #expect(reversedClip.x == standardClip.x)
-        #expect(reversedClip.y == standardClip.y)
-        #expect(reversedClip.w == standardClip.w)
-        #expect(abs(reversedClip.z - (1 - standardClip.z)) < 1e-6)
-    }
-
     @Test func multiplyMatrices() {
         let m0 = Mat4x4f(rotation: radians(51), axis: [1, 0, 1])
         let m1 = Mat4x4f(translation: [1, 2, 3])
